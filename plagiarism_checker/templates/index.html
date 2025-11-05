@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plagiarism Checker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0078d4, #00a4ef);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e1e8ed;
+            resize: vertical;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        textarea::placeholder {
+            color: #aab8c2;
+        }
+
+        button {
+            display: block;
+            margin: 25px auto;
+            background: linear-gradient(135deg, #0078d4, #00a4ef);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 120, 212, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 120, 212, 0.4);
+            background: linear-gradient(135deg, #006cbd, #0090d1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .plagiarism-detected {
+            background: linear-gradient(135deg, #ffeef0, #ffdce0);
+            border: 2px solid #e74c3c;
+            color: #c0392b;
+        }
+
+        .no-plagiarism {
+            background: linear-gradient(135deg, #f0fff4, #e0f8e9);
+            border: 2px solid #27ae60;
+            color: #229954;
+        }
+
+        .info {
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+            border: 2px solid #0078d4;
+            color: #2c3e50;
+        }
+
+        .loading {
+            text-align: center;
+            color: #0078d4;
+            font-weight: bold;
+            padding: 20px;
+            font-size: 1.1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #0078d4;
+        }
+
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style-position: inside;
+            color: #5d6d7e;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #0078d4;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px;
+                margin: 10px auto;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            textarea {
+                height: 200px;
+            }
+            
+            button {
+                width: 100%;
+                margin: 20px 0;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Plagiarism Checker</h1>
+        <p class="subtitle">Check your text for duplicate content across the web</p>
+        
+        <form action="/check" method="POST" onsubmit="showLoading()">
+            <div class="form-group">
+                <label for="text">Enter your text below:</label>
+                <textarea 
+                    id="text" 
+                    name="text" 
+                    placeholder="Paste your article, essay, or any text content here to check for plagiarism..."
+                    required>{% if original_text %}{{ original_text }}{% endif %}</textarea>
+            </div>
+            
+            <button type="submit" id="submit-btn">Check for Plagiarism</button>
+        </form>
+
+        <div id="loading" class="loading hidden">
+            <div>🔄 Checking for plagiarism...</div>
+            <div style="font-size: 0.9em; margin-top: 10px; color: #7f8c8d;">
+                This may take a few moments as we scan the web for similar content.
+            </div>
+        </div>
+
+        {% if result %}
+            <div class="result {% if 'Plagiarism Detected' in result %}plagiarism-detected{% elif 'No plagiarism' in result %}no-plagiarism{% else %}info{% endif %}">
+                {{ result }}
+            </div>
+        {% endif %}
+
+        <div class="instructions">
+            <h3>💡 How it works:</h3>
+            <ul>
+                <li>Enter text of at least 100 characters for best results</li>
+                <li>Each sentence is checked against web sources</li>
+                <li>Results show the percentage of matching content</li>
+                <li>Longer texts may take more time to process</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function showLoading() {
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('submit-btn').textContent = 'Checking...';
+        }
+
+        // Re-enable button if page is reloaded
+        window.addEventListener('load', function() {
+            document.getElementById('submit-btn').disabled = false;
+            document.getElementById('submit-btn').textContent = 'Check for Plagiarism';
+        });
+    </script>
+</body>
+</html>
